@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期货研判终端 · QIHUO TERMINAL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a0f'/%3E%3Crect x='6' y='17' width='4' height='9' fill='%23d7a44f'/%3E%3Crect x='12' y='11' width='4' height='15' fill='%23d7a44f'/%3E%3Crect x='18' y='14' width='4' height='12' fill='%23d7a44f'/%3E%3Crect x='24' y='7' width='4' height='19' fill='%23d7a44f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/styles.css?v=20261030-23">
+</head>
+<body>
+<div class="loadbar" id="loadbar"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="brand-text">
+      <strong>期货研判终端</strong>
+      <span>QIHUO TERMINAL · CN FUTURES DESK</span>
+    </div>
+  </div>
+  <div class="tape" id="tape" aria-label="主要品种"></div>
+  <div class="top-meta">
+    <span class="tape-stamp" id="tapeStamp" title="行情源时间">行情 —</span>
+    <span class="status" id="marketState"><i class="dot"></i><span>连接中</span></span>
+    <span class="clock num" id="clock">--:--:--</span>
+    <button class="btn ghost bell" id="btnAlerts" title="提醒中心">提醒<span class="badge" id="alertBadge" hidden>0</span></button>
+    <button class="btn ghost" id="btnSettings">设置</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="picker">
+    <span class="label">CONTRACT</span>
+    <select id="symbolSelect" aria-label="选择品种"></select>
+  </div>
+  <div class="quote-line" id="quoteLine"><span class="skeleton w160"></span></div>
+  <div class="toolbar-right">
+    <span class="mode-badge" id="llmMode"><i></i>规则模式</span>
+    <button class="btn demo" id="btnAlertDemo">提醒弹窗</button>
+    <button class="btn demo" id="btnNewsDemo">消息面示例</button>
+    <button class="btn" id="btnRefresh">刷新</button>
+  </div>
+</div>
+
+<nav class="section-nav" id="sectionNav" aria-label="页面导航">
+  <a href="#verdictPanel">综合研判</a>
+  <a href="#etfPanel">ETF 资金</a>
+  <a href="#factorPanel">因子拆解</a>
+  <a href="#klinePanel">历史 K 线</a>
+  <a href="#projectionPanel">3 日推演</a>
+  <a href="#conePanel">概率通道</a>
+  <a href="#reasoningPanel">推理链</a>
+  <a href="#backtestPanel">历史检验</a>
+  <a href="#batchPanel">多合约回测</a>
+  <a href="#researchPanel">策略研究</a>
+  <a href="#calendarPanel">数据日历</a>
+</nav>
+
+<main class="layout">
+  <div class="col-main">
+
+    <section class="panel verdict" id="verdictPanel">
+      <div class="verdict-top">
+        <div class="verdict-left">
+          <div class="verdict-label" id="vLabel">加载中</div>
+          <div class="verdict-conf">信号强度 <b id="vConf">--</b><span>/100 · 内部一致性</span></div>
+          <div class="conf-meter"><i id="vConfBar" style="width:0"></i></div>
+          <div class="verdict-calib" id="vCalib">历史同档胜率 —</div>
+        </div>
+        <div class="verdict-stats" id="vStats"></div>
+      </div>
+      <div class="verdict-note" id="vNote">正在读取行情与历史数据…</div>
+    </section>
+
+    <section class="panel etf-panel" id="etfPanel">
+      <header class="panel-head">
+        <h2>ETF 资金监控 <span>NATIONAL TEAM PROXY</span></h2>
+        <div class="hint" id="etfAsOf">—</div>
+        <button class="link-btn" id="btnEtfRefresh">刷新</button>
+      </header>
+      <div class="etf-summary" id="etfSummary">正在读取 ETF 成交数据…</div>
+      <div class="table-wrap">
+        <table class="data-table etf-table" id="etfTable"></table>
+      </div>
+      <div class="etf-note" id="etfNote">
+        ETF 放量只能作为资金异动代理，无法确认交易主体；“国家队”是推断，不是事实。量能倍数 = 当前成交额 ÷（20 日均额 × 时间进度）。
+      </div>
+    </section>
+
+    <section class="panel factors" id="factorPanel">
+      <header class="panel-head">
+        <h2>因子拆解 <span>FACTOR DECOMPOSITION</span></h2>
+        <div class="hint" id="scoreHint">合计 — / ±3.00</div>
+      </header>
+      <div class="factor-rows" id="factorRows"></div>
+      <div class="advanced">
+        <div class="adv-field">
+          <label for="retailInput">散户多空比</label>
+          <input id="retailInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="未接入，可手填如 5.50">
+        </div>
+        <div class="adv-field grow">
+          <label for="noteInput">附加因素</label>
+          <input id="noteInput" type="text" maxlength="160" placeholder="盘中见闻，如：华东某装置意外停车，库存下降">
+        </div>
+        <button class="btn" id="btnApply">重算</button>
+      </div>
+    </section>
+
+    <section class="panel chart-panel" id="klinePanel">
+      <header class="panel-head">
+        <h2>历史日K <span>60 TRADING DAYS</span></h2>
+        <div class="hint" id="klineHint">—</div>
+      </header>
+      <div id="klineChart" class="chart" style="height:380px"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel chart-panel" id="projectionPanel">
+        <header class="panel-head">
+          <h2>3日K线推演 <span>PATH PROJECTION</span></h2>
+          <div class="hint">中位路径 + 日内振幅</div>
+        </header>
+        <div id="projChart" class="chart" style="height:260px"></div>
+        <div class="table-wrap">
+          <table class="data-table compact" id="projTable"></table>
+        </div>
+      </section>
+
+      <section class="panel chart-panel" id="conePanel">
+        <header class="panel-head">
+          <h2>20日概率通道 <span>PROBABILITY CONE</span></h2>
+          <div class="hint">t 分布 · 90% / 70%</div>
+        </header>
+        <div id="coneChart" class="chart" style="height:260px"></div>
+        <div class="cone-legend">
+          <span><i class="sw" style="background:rgba(224,92,92,.18)"></i>90% 区间 P5–P95</span>
+          <span><i class="sw" style="background:rgba(214,163,84,.22)"></i>70% 区间 P25–P75</span>
+          <span><i class="sw line"></i>中位路径</span>
+          <span><i class="sw dash"></i>现价</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel reasoning" id="reasoningPanel">
+      <header class="panel-head">
+        <h2>推理过程 <span>REASONING CHAIN</span></h2>
+        <button class="link-btn" id="btnToggleReasoning">收起</button>
+      </header>
+      <ol class="reason-list" id="reasoningList"></ol>
+      <div class="warnings" id="warnings"></div>
+    </section>
+
+    <section class="panel backtest" id="backtestPanel">
+      <header class="panel-head">
+        <h2>历史检验 <span>WALK-FORWARD</span></h2>
+        <select id="horizonSelect" class="mini-select" aria-label="回测期限" title="只改变历史检验的期限，不改变上方 3 日推演">
+          <option value="1">1 日</option>
+          <option value="3" selected>3 日</option>
+          <option value="5">5 日</option>
+          <option value="10">10 日</option>
+          <option value="20">20 日</option>
+        </select>
+        <div class="hint" id="backtestHint">滚动回测 · 不含情绪与附加因素</div>
+      </header>
+      <div class="backtest-body" id="backtestBody"></div>
+    </section>
+
+    <section class="panel batch" id="batchPanel">
+      <header class="panel-head">
+        <h2>多合约样本外回测 <span>CROSS-SECTION OOS</span></h2>
+        <div class="batch-controls">
+          <select id="batchHorizon" class="mini-select" aria-label="回测期限">
+            <option value="3" selected>3 日</option>
+            <option value="5">5 日</option>
+            <option value="10">10 日</option>
+            <option value="20">20 日</option>
+          </select>
+          <input id="batchCost" class="mini-input" type="number" min="0" max="100" step="1" value="10" title="双边手续费+滑点，单位 bps">
+          <span class="hint">bps 成本</span>
+          <button class="btn" id="btnBatchRun">运行</button>
+        </div>
+      </header>
+      <div class="batch-summary" id="batchSummary">
+        <div class="bt-empty">点「运行」跑 IM/IF/IC/IH/SC/RB/CU/AU，约 5–10 秒。样本外 = 后 30%。</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table batch-table" id="batchTable"></table>
+      </div>
+      <div id="batchEquityChart" class="chart" style="height:220px;display:none"></div>
+      <div class="batch-note" id="batchNote">
+        净期望 = 每笔等权、扣双边成本后的平均方向收益（%）；最大回撤是累计净收益的回撤，不是账户资金回撤。
+      </div>
+    </section>
+
+    <section class="panel research" id="researchPanel">
+      <header class="panel-head">
+        <h2>长历史策略研究 <span>XSMOM / RISK TARGET</span></h2>
+        <div class="batch-controls">
+          <select id="researchMode" class="mini-select" aria-label="策略模式" title="横截面12月动量（默认） / 多周期 / 单周期">
+            <option value="xs_mom" selected>横截面12月动量（默认）</option>
+            <option value="ensemble">多周期组合（旧）</option>
+            <option value="momentum">纯动量</option>
+            <option value="combo">动量+carry</option>
+            <option value="filter">动量+carry过滤</option>
+            <option value="carry">仅carry</option>
+          </select>
+          <select id="researchLookback" class="mini-select" aria-label="回看期">
+            <option value="20">20 日</option>
+            <option value="40">40 日</option>
+            <option value="60" selected>60 日</option>
+            <option value="120">120 日</option>
+          </select>
+          <input id="researchTarget" class="mini-input" type="number" min="1" max="40" step="1" value="10" title="目标年化波动率 %">
+          <span class="hint">% 目标波动</span>
+          <input id="researchCost" class="mini-input" type="number" min="0" max="100" step="1" value="5" title="单边成本 bps">
+          <span class="hint">bps 单边</span>
+          <button class="btn" id="btnResearchRun">运行</button>
+          <button class="btn ghost" id="btnResearchRobust">稳健性</button>
+          <button class="btn ghost" id="btnDataUpdate" title="收盘后拉取当日交易所数据并记录目标仓位">更新数据</button>
+        </div>
+      </header>
+      <div class="batch-summary research-summary" id="researchSummary">
+        <div class="bt-empty">点「运行」用 2017–2026 交易所复权日线跑横截面动量，约 3–10 秒。样本外 = 后 30%。</div>
+      </div>
+      <div class="latest-box" id="researchLatest"></div>
+      <div class="paper-strip" id="paperStrip"></div>
+      <div id="researchEquityChart" class="chart" style="height:240px;display:none"></div>
+      <div class="yearly-grid" id="researchYearly"></div>
+      <div class="table-wrap"><table class="data-table" id="researchRobustTable"></table></div>
+      <div class="batch-note" id="researchNote">
+        默认策略：横截面 12 月动量，220/240/260 日等权；多头满仓、空头半仓；单品种权重≤30%；目标年化波动 10%。回测含成本，不构成投资建议。
+      </div>
+    </section>
+
+    <section class="panel calendar" id="calendarPanel">
+      <header class="panel-head">
+        <h2>公开信息源与核验入口 <span>EVENT CALENDAR</span></h2>
+        <div class="hint" id="calendarNote">—</div>
+      </header>
+      <div class="table-wrap">
+        <table class="data-table" id="calendarTable"></table>
+      </div>
+    </section>
+
+    <section class="panel method">
+      <header class="panel-head">
+        <h2>数据与口径 <span>METHOD &amp; SOURCES</span></h2>
+      </header>
+      <div class="method-grid">
+        <div>
+          <h4>行情与持仓</h4>
+          <p>新浪财经主力连续合约日K，含成交量与持仓量；日涨跌按昨结算价计算。15:00 后为当日收盘数据。</p>
+        </div>
+        <div>
+          <h4>波动率</h4>
+          <p>60 个交易日对数收益率，样本超额峰度反推 t 分布自由度，用于 1 日 / 5 日波动与跳空 P90；只决定区间宽度，不产生方向。</p>
+        </div>
+        <div>
+          <h4>打分</h4>
+          <p>技术面（MA/MACD/RSI/布林，ADX 判断趋势或震荡后给趋势因子加权）、量仓、散户情绪（反向）、附加因素加权至 ±3；日均漂移 = 0.30 × σ × 分数，封顶 0.45σ。</p>
+        </div>
+        <div>
+          <h4>检验与局限</h4>
+          <p>滚动回测用当日之前的数据生成信号，方向命中率通常只有 50%~55%，未证明稳定优势；散户多空比缺失；消息面可能误判；政策/地缘剧变会令历史分布失效。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="col-side">
+    <section class="panel news-panel">
+      <header class="panel-head">
+        <h2>金十快讯 <span>LIVE FEED</span></h2>
+        <div class="news-actions">
+          <span class="hint" id="newsStamp">—</span>
+          <button class="link-btn" id="btnNewsSample">示例</button>
+          <button class="link-btn" id="btnNewsRefresh">刷新</button>
+        </div>
+      </header>
+      <div class="news-list" id="newsList">
+        <div class="news-empty">正在拉取快讯…</div>
+      </div>
+      <div class="news-foot">
+        <span id="newsSource">金十数据 · flash-api</span>
+        <button class="link-btn" id="btnNewsMore">加载更多</button>
+        <label class="auto-refresh"><input type="checkbox" id="autoRefresh"> 自动研判 60s</label>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  <div>数据源：新浪财经（行情 / 日K / 持仓） · 金十数据（快讯） · 东方财富（备用）</div>
+  <div>统计推断与模型判读，不构成投资建议。期货有风险，决策需谨慎。</div>
+</footer>
+
+<div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="设置">
+    <header class="modal-head">
+      <div><h3>模型与数据设置</h3><p>SETTINGS</p></div>
+      <button class="modal-close" data-close="settingsModal" aria-label="关闭">×</button>
+    </header>
+    <div class="modal-body">
+      <div class="field">
+        <label>服务商</label>
+        <div class="chips" id="providerChips"></div>
+      </div>
+      <div class="field-row">
+        <div class="field grow">
+          <label for="setBaseUrl">Base URL</label>
+          <input id="setBaseUrl" type="text" spellcheck="false" placeholder="https://api.deepseek.com/v1">
+        </div>
+        <div class="field">
+          <label for="setModel">模型名</label>
+          <input id="setModel" type="text" spellcheck="false" placeholder="deepseek-chat">
+        </div>
+      </div>
+      <div class="field">
+        <label for="setKey">API Key</label>
+        <input id="setKey" type="password" spellcheck="false" placeholder="留空则保留已保存的 Key">
+        <small id="keyHint">Key 只保存在本机 config.json</small>
+      </div>
+      <div class="field short">
+        <label for="setTemp">Temperature</label>
+        <input id="setTemp" type="number" min="0" max="1" step="0.1">
+      </div>
+      <div class="settings-note">
+        没有 Key 时，系统使用本地关键词规则判读快讯，页面所有量化计算不受影响。模型只负责读新闻、给出结构化影响判断，不参与价格推演。
+      </div>
+
+      <div class="settings-divider">提醒与推送</div>
+      <div class="check-grid">
+        <label class="check-row"><input type="checkbox" id="setNewsAlerts"> 自动快讯提醒</label>
+        <label class="check-row"><input type="checkbox" id="setCloseAlerts"> 收盘提示</label>
+        <label class="check-row"><input type="checkbox" id="setEtfAlerts"> ETF 放量提醒</label>
+        <label class="check-row"><input type="checkbox" id="setAutoLLM"> 自动提醒使用大模型</label>
+      </div>
+      <p class="settings-note">
+        自动提醒会轮询金十快讯，只推送有品种映射且强度达标的条目；收盘提示在 11:25 / 14:55 / 22:55 和收盘时触发。节假日按工作日处理，需自行调整。
+      </p>
+      <div class="field-row">
+        <div class="field">
+          <label for="setMinStrength">提醒强度门槛</label>
+          <select id="setMinStrength">
+            <option value="1">1/5 · 全部</option>
+            <option value="2">2/5 · 一般</option>
+            <option value="3">3/5 · 中等</option>
+            <option value="4">4/5 · 严格</option>
+            <option value="5">5/5 · 只推交易级</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="setEtfSensitivity">ETF 灵敏度</label>
+          <select id="setEtfSensitivity">
+            <option value="保守">保守</option>
+            <option value="标准">标准</option>
+            <option value="敏感">敏感</option>
+          </select>
+        </div>
+        <div class="field grow">
+          <label>门槛说明</label>
+          <small style="padding-top:6px;color:var(--muted);line-height:1.6">调高后提醒更少、更聚焦；在 IM 回测里 |分数| 1.0~2.0 档的命中率高于 0.3~1.0 档。</small>
+        </div>
+      </div>
+      <div class="field">
+        <label for="setHolidays">休市日期（逗号分隔）</label>
+        <input id="setHolidays" type="text" spellcheck="false" placeholder="2026-01-01,2026-02-17">
+        <small>用于跳过收盘提示和 ETF 提醒；按北京时间填写 YYYY-MM-DD。</small>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="setWebhookType">Webhook 类型</label>
+          <select id="setWebhookType">
+            <option>企业微信</option>
+            <option>钉钉</option>
+            <option>飞书</option>
+            <option>通用</option>
+          </select>
+        </div>
+        <div class="field grow">
+          <label for="setWebhookUrl">Webhook URL</label>
+          <input id="setWebhookUrl" type="text" spellcheck="false" placeholder="已配置则留空保留">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field grow">
+          <label for="setIngestToken">外部接入 Token</label>
+          <input id="setIngestToken" type="text" readonly placeholder="点右侧生成">
+        </div>
+        <div class="field short">
+          <label>&nbsp;</label>
+          <button class="btn ghost" id="btnGenToken" type="button">生成</button>
+        </div>
+      </div>
+      <div class="settings-note">
+        其他软件或脚本 POST <code>/api/ingest</code>，Header 带 <code>X-Ingest-Token</code>，即可把消息推进本系统并触发提醒。
+      </div>
+      <div class="field-row webhook-test-row">
+        <button class="btn ghost" id="btnTestWebhook" type="button">测试 Webhook</button>
+        <button class="btn ghost" id="btnTestClose" type="button">测试收盘提示</button>
+        <button class="btn ghost" id="btnTestEtf" type="button">测试 ETF 提醒</button>
+        <span class="test-result" id="webhookResult"></span>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <span id="testResult" class="test-result"></span>
+      <button class="btn ghost" id="btnTest">测试连接</button>
+      <button class="btn primary" id="btnSaveSettings">保存</button>
+    </footer>
+  </div>
+</div>
+
+<div class="modal" id="newsModal" aria-hidden="true">
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="快讯判读">
+    <header class="modal-head">
+      <div><h3>消息面判读</h3><p>NEWS IMPACT</p></div>
+      <button class="modal-close" data-close="newsModal" aria-label="关闭">×</button>
+    </header>
+    <div class="modal-body" id="newsModalBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="alertsModal" aria-hidden="true">
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-label="提醒中心">
+    <header class="modal-head">
+      <div><h3>提醒中心</h3><p>ALERTS <span id="alertsCount"></span></p></div>
+      <button class="modal-close" data-close="alertsModal" aria-label="关闭">×</button>
+    </header>
+    <div class="modal-body">
+      <div class="alerts-list" id="alertsBody">
+        <div class="alerts-empty">正在读取提醒…</div>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <span class="test-result" id="notifyState"></span>
+      <button class="btn ghost" id="btnNotifyPermission" type="button">开启浏览器通知</button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="alert-card" id="alertCard" aria-live="polite"></div>
+
+<script src="/static/echarts.min.js"></script>
+<script src="/static/app.js?v=20261030-23"></script>
+</body>
+</html>

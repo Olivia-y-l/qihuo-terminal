@@ -1,0 +1,30 @@
+{
+  "llm": {
+    "provider": "DeepSeek",
+    "base_url": "https://api.deepseek.com/v1",
+    "model": "deepseek-chat",
+    "api_key": "",
+    "temperature": 0.2
+  },
+  "alerts": {
+    "news_enabled": true,
+    "close_enabled": true,
+    "etf_enabled": true,
+    "etf_sensitivity": "保守",
+    "auto_llm": true,
+    "poll_seconds": 45,
+    "min_strength": 3,
+    "webhook_url": "",
+    "webhook_type": "企业微信",
+    "ingest_token": "",
+    "holidays": []
+  },
+  "auth": {
+    "enabled": false,
+    "owner_password_hash": "",
+    "guest_password_hash": "",
+    "guest_enabled": false,
+    "guest_daily_llm_limit": 50,
+    "secret": ""
+  }
+}

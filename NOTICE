@@ -1,0 +1,22 @@
+qihuo-terminal
+==============
+
+This project bundles the following third-party software:
+
+Apache ECharts
+-------------
+File: app/static/echarts.min.js
+License: Apache License, Version 2.0
+URL: https://echarts.apache.org/
+Copyright 2017-2026 The Apache Software Foundation
+
+The file retains its original Apache-2.0 license header. A copy of the
+Apache License 2.0 is available at:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.

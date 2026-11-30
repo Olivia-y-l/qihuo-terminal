@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+config.json
+data/
+preview*.png
+crop_*.png
+qa_*.png
+check_*.png
+backup/
+
+# ---- publish hardening ----
+1.txt
+微信图片_*
+*.log
+.env
+.pytest_cache/
+.ruff_cache/
+*.db
+*.db-shm
+*.db-wal
