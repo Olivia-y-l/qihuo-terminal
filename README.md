@@ -86,12 +86,12 @@ cp config.example.json config.json      # Windows: copy config.example.json conf
 - `auth.secret` 用于签名会话，请使用随机值，泄露时更换。
 - 不要把 `data/`、`backup/`、`config.json` 打进镜像或压缩包。
 
-`start.bat` 会先检查 8010 上是否已有健康服务：有就只打开浏览器，不会重复开第二个服务；没有才启动服务，并等健康检查通过后再打开浏览器。`startup.bat` 是同一入口的包装文件，两个名字都可以用。
+`start.bat` 会先检查 8010 上是否已有健康服务：有就只打开浏览器，不会重复开第二个服务；没有才启动服务，并等健康检查通过后再打开浏览器。
 
 ## 备份与开机启动
 
 - 备份：双击 `backup.bat`，或运行 `python backup_db.py`；会在 `backup/` 生成带时间戳的 SQLite 文件，服务运行中也可以备份（SQLite online backup）。
-- 开机自启：`Win + R` 输入 `shell:startup`，把 **`start.bat` 的快捷方式**放进去；不要复制一个旧脚本到启动目录。也可以使用 `startup.bat`，它只是转调 `start.bat`。
+- 开机自启：`Win + R` 输入 `shell:startup`，把 **`start.bat` 的快捷方式**放进去；不要复制一个旧脚本到启动目录。
 - 备份目录和 `config.json` 不要发给别人；`config.json` 里有 API Key 和接入 Token。
 
 
